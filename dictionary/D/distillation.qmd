@@ -10,8 +10,10 @@ difficulty: "Advanced"
 ## Simple explanation
 
 Distillation trains a smaller student model to imitate useful behaviour
-from a larger teacher model. The goal is often to reduce inference cost
-or make a model easier to deploy.
+from a larger teacher model. The student is usually designed for a
+particular task or use case. A smaller student can reduce inference
+latency and serving cost, though it may not preserve every capability of
+the teacher.
 
 ## Technical explanation
 
@@ -21,6 +23,11 @@ addition to or instead of ground-truth labels. A temperature parameter
 can soften probability distributions. Distillation methods differ in
 what signals they transfer and what capabilities they preserve.
 
+Some managed workflows use a teacher to generate responses for
+use-case-specific prompts, then fine-tune a student on those
+prompt-response examples. This is one practical form of distillation;
+other methods transfer different signals or representations.
+
 ## Why it matters in AI engineering
 
 Smaller models can reduce latency, memory, or serving cost. Distillation
@@ -29,16 +36,28 @@ capabilities or inherit teacher errors and biases.
 
 ## How it works
 
-The teacher produces targets for training examples. The student is
-optimized to match those targets, often with a distillation loss combined
-with the task's original supervised loss. The student must then be
-evaluated independently on the intended tasks and deployment conditions.
+In a common teacher-student workflow:
+
+1. Select a capable teacher, a smaller student, and a clearly scoped use case.
+2. Prepare representative prompts or examples for that use case.
+3. Generate teacher targets, such as responses, probabilities, or
+   intermediate representations.
+4. Train the student to learn from those targets, sometimes alongside
+   ground-truth labels.
+5. Evaluate the student on held-out data for task quality, latency, and
+   serving cost before deployment.
+
+The diagram shows a response-generation workflow. It is a simplified
+illustration; not every distillation method uses generated responses.
+
+![A typical model-distillation workflow.](../../assets/distillation-workflow.svg){fig-alt="Use-case prompts are sent to a larger teacher model. Its responses become training examples for a smaller student model, which is evaluated for quality, latency, and cost."}
 
 ## Practical example
 
-A team can use a larger text classifier to generate soft class scores,
-then train a smaller classifier to match those scores and compare its
-accuracy, calibration, and latency on held-out data.
+A team can use a larger text classifier to generate soft class scores for
+unlabeled examples, then train a smaller classifier to match those scores.
+The team compares the student's accuracy, calibration, and latency on
+held-out data before deciding whether the trade-off is suitable.
 
 ## Common misconceptions
 
@@ -59,8 +78,10 @@ accuracy, calibration, and latency on held-out data.
 
 - [Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531) — introduces a widely used teacher-student distillation approach.
 - [DistilBERT](https://arxiv.org/abs/1910.01108) — demonstrates distillation for a smaller Transformer language model.
+- [Amazon Bedrock: Model distillation](https://docs.aws.amazon.com/bedrock/latest/userguide/model-distillation.html) — describes generating teacher responses from prompts and fine-tuning a student model.
+- [Amazon Nova documentation: Distillation](https://docs.aws.amazon.com/nova/latest/userguide/nova-distillation.html) — the supplied URL currently redirects to the general Nova guide.
 
 ## Contribution notes
 
-- **Last reviewed:** 2026-11-03
+- **Last reviewed:** 2026-12-29
 - **Contributor(s):** [Ebube Akukwe](https://github.com/EbubeAkukwe)
